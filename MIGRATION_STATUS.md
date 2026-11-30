@@ -1,5 +1,13 @@
 # SFS Common V2 migration status — 21 November 2026
 
+## Current source and release status
+
+The source-owned hosted Common V2 descriptor exposes CORE probe, mount/unmount, stat, list and read, VOLUME query, label retrieval and format, ALLOCATION map and DEFRAG extent map. There is no general writable namespace or relocation execution/recovery capability. Hosted formatting is distinct from the read-only firmware profile. [v1.0.17 is published](https://github.com/Infiltrator-Projects/Filesystem-SFS/releases/tag/v1.0.17) with portable amd64 DEB and native RUN assets. Physical BOOT qualification is separate from provider release qualification.
+
+## Historical migration checkpoint
+
+The dated record below preserves earlier reader limitations and earlier release gates, not the current deployment contract.
+
 The installed SFS.so uses the source-owned SFS0 checksum, root, bitmap,
 object, directory and extent readers from this repository and exports only
 `infiltrator_filesystem_api_v2`. Historical V1 workers, fixtures and
