@@ -10,7 +10,7 @@ Allocation trees and object/container metadata belong to the original SFS0 layou
 
 ## 3. Common V2 implementation and capabilities
 
-The current provider declares probe, mount, unmount, stat, directory enumeration, file read and format callbacks. Probe preserves native I/O and allocation failure status rather than converting it to an unrecognised format. The canonical entry point is `infiltrator_filesystem_api_v2`. Consumers must negotiate the actual profile and operation masks and use bounded, partition-relative host I/O. A source-level callback does not by itself establish that every format variant or host profile is qualified.
+The source-owned hosted Common V2 descriptor exposes CORE probe, mount/unmount, stat, list and read, VOLUME query, label retrieval and format, ALLOCATION map and DEFRAG extent map. There is no general writable namespace or relocation execution/recovery capability. Hosted formatting is distinct from the read-only firmware profile. The canonical entry point is `infiltrator_filesystem_api_v2`. Consumers must negotiate the actual profile and operation masks and use bounded, partition-relative host I/O. A source-level callback does not by itself establish that every format variant or host profile is qualified.
 
 ## 4. Integrity, mutation, allocation and recovery
 
