@@ -1,5 +1,7 @@
 # Linux SFS adapter
 
+> **Historical source layout.** Production consumes the canonical Common V2 provider, not a standalone Linux or Windows filesystem adapter. This source record is retained for attribution and native format research.
+
 This directory contains the project-authored Linux adapter for the independent
 SFS implementation.
 
