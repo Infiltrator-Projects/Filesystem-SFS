@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   sfs0:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, X64, linux-native]
     steps:
       - uses: actions/checkout@v4
       - name: Compile source-owned Common V2 root/bitmap parser and tests
