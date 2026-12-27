@@ -169,6 +169,7 @@ int main(int argc,char **argv) {
           (IFS_FS_PROFILE_FREESTANDING|IFS_FS_PROFILE_FIRMWARE):
           IFS_FS_PROFILE_HOSTED));
     CHECK(api->group_mask==(IFS_FS_GROUP_BIT(IFS_FS_GROUP_CORE)|
+                            (firmware?0u:IFS_FS_GROUP_BIT(IFS_FS_GROUP_FORMAT_PROFILE))|
                             IFS_FS_GROUP_BIT(IFS_FS_GROUP_VOLUME)|
                             (firmware?0u:(IFS_FS_GROUP_BIT(IFS_FS_GROUP_DEFRAG)|
                                            IFS_FS_GROUP_BIT(IFS_FS_GROUP_ALLOCATION)))));
