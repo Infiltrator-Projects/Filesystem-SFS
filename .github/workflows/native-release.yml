@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Do not publish SFS0 as a boot volume before V2 namespace, actual
 # production BOOT validator and OVMF kernel/initramfs tests pass.
-name: Qualify SFS V2 hosted-only DEB and native RUN
+name: Qualify SFS offline updates and publish Common V2 DEB and native RUN
 on:
   push:
     branches: [main]
@@ -120,5 +120,5 @@ jobs:
             exit 0
           fi
           gh release create "$tag" dist/*.deb dist/*.run --target "$GITHUB_SHA" \
-            --title "SFS hosted Common V2 filesystem release $version" \
+            --title "SFS standalone Common V2 filesystem release $version" \
             --notes "SFS offline root file updates, checked transaction replay and relocation for the 4096-byte profile. See README for profile restrictions and outstanding original-system qualification."

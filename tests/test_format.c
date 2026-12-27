@@ -97,6 +97,9 @@ int main(int argc,char **argv)
     CHECK(core->directory_entry(mount,"/",1u,&entry)==IFS_FS_END);
     CHECK(core->stat(mount,"/.recycled",&entry)==IFS_FS_OK && entry.type==IFS_FS_ENTRY_DIRECTORY);
     CHECK(vol->format(&h,variant,"NativeSFS",0u)==IFS_FS_BUSY);
+    void *blocked=NULL;
+    unsigned writes_before=m.writes;
+    CHECK(core->mount(&h,&blocked,&info)==IFS_FS_BUSY&&!blocked&&writes_before==m.writes);
     CHECK(core->create(mount,"/x",IFS_FS_ENTRY_FILE)==IFS_FS_ACCESS);
     CHECK(core->write(mount,"/x",0,"x",1)==IFS_FS_ACCESS);
     CHECK(core->unmount(mount)==IFS_FS_OK);
