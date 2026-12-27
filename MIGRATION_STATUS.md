@@ -1,8 +1,6 @@
-# SFS Common V2 migration status — 21 November 2026
+# SFS Common V2 migration status
 
-## Current source and release status
-
-The source-owned hosted Common V2 descriptor exposes CORE probe, mount/unmount, stat, list and read, VOLUME query, label retrieval and format, ALLOCATION map and DEFRAG extent map. There is no general writable namespace or relocation execution/recovery capability. Hosted formatting is distinct from the read-only firmware profile. [v1.0.17 is published](https://github.com/Infiltrator-Projects/Filesystem-SFS/releases/tag/v1.0.17) with portable amd64 DEB and native RUN assets. Physical BOOT qualification is separate from provider release qualification.
+The same self-contained SFS.so handles hosted and Boot access. The offline writer accepts the 4096-byte formatter profile with both root copies, a single extent leaf, one object-node leaf and the root directory containing the native recycled directory and ordinary files. It uses 14-byte extent records and a 32-bit file length. It supports creation, range writes, ownership checks, file extent maps, allocation paging, relocation with optional free growth gaps and explicit recovery. Other layouts retain their existing reader support. See [limitations and validation](README.md).
 
 ## Historical migration checkpoint
 

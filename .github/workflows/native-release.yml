@@ -121,4 +121,4 @@ jobs:
           fi
           gh release create "$tag" dist/*.deb dist/*.run --target "$GITHUB_SHA" \
             --title "SFS hosted Common V2 filesystem release $version" \
-            --notes "SFS Common V2-only hosted filesystem module and manual; old public V1 and filesystem-specific kernel-module assets are excluded. This is NOT a fully qualified BOOT release."
+            --notes "SFS offline root file updates, checked transaction replay and relocation for the 4096-byte profile. See README for profile restrictions and outstanding original-system qualification."
