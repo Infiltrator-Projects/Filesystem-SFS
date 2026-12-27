@@ -165,21 +165,19 @@ int main(int argc,char **argv) {
         api=infiltrator_filesystem_api_v2();
     }
     CHECK(ifs_fs_api_v2_valid(api,"sfs"));
-    CHECK(api->runtime_profiles==(firmware?
-          (IFS_FS_PROFILE_FREESTANDING|IFS_FS_PROFILE_FIRMWARE):
-          IFS_FS_PROFILE_HOSTED));
+    CHECK(api->runtime_profiles==(IFS_FS_PROFILE_HOSTED | IFS_FS_PROFILE_FREESTANDING | IFS_FS_PROFILE_FIRMWARE));
     CHECK(api->group_mask==(IFS_FS_GROUP_BIT(IFS_FS_GROUP_CORE)|
-                            (firmware?0u:IFS_FS_GROUP_BIT(IFS_FS_GROUP_FORMAT_PROFILE))|
+                            (IFS_FS_GROUP_BIT(IFS_FS_GROUP_FORMAT_PROFILE))|
                             IFS_FS_GROUP_BIT(IFS_FS_GROUP_VOLUME)|
-                            (firmware?0u:(IFS_FS_GROUP_BIT(IFS_FS_GROUP_DEFRAG)|
+                            ((IFS_FS_GROUP_BIT(IFS_FS_GROUP_DEFRAG)|
                                            IFS_FS_GROUP_BIT(IFS_FS_GROUP_ALLOCATION)))));
     const IfsFsDefragOpsV2 *defrag=
         (const IfsFsDefragOpsV2 *)ifs_fs_group_v2(api,IFS_FS_GROUP_DEFRAG);
-    CHECK(firmware?!defrag:(defrag && defrag->header.capabilities==IFS_FS_DEFRAG_MAP &&
+    CHECK((defrag && defrag->header.capabilities==IFS_FS_DEFRAG_MAP &&
           defrag->map && !defrag->plan && !defrag->execute));
     const IfsFsAllocationOpsV2 *allocation=
         (const IfsFsAllocationOpsV2 *)ifs_fs_group_v2(api,IFS_FS_GROUP_ALLOCATION);
-    CHECK(firmware?!allocation:(allocation && allocation->map &&
+    CHECK((allocation && allocation->map &&
           allocation->header.capabilities==IFS_FS_ALLOCATION_MAP));
     const IfsFsCoreOpsV2 *core=
         (const IfsFsCoreOpsV2 *)ifs_fs_group_v2(api,IFS_FS_GROUP_CORE);
@@ -191,8 +189,8 @@ int main(int argc,char **argv) {
     CHECK(core->probe && core->mount && core->unmount &&
           core->stat && core->directory_entry && core->read &&
           !core->write);
-    CHECK(ops && ops->header.capabilities==(IFS_FS_VOLUME_QUERY|IFS_FS_VOLUME_LABEL_GET|(firmware?0u:IFS_FS_VOLUME_FORMAT)) &&
-          ops->query && ((ops->format!=NULL)==(!firmware)) && !ops->repair);
+    CHECK(ops && ops->header.capabilities==(IFS_FS_VOLUME_QUERY|IFS_FS_VOLUME_LABEL_GET|(IFS_FS_VOLUME_FORMAT)) &&
+          ops->query && ops->format && !ops->repair);
     IfsFsHostRuntimeV2 host={0};
     host.abi_version=IFS_FS_HOST_ABI_V2;
     host.structure_bytes=sizeof(host);

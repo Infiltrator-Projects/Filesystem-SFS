@@ -15,23 +15,6 @@ FetchContent_Declare(infiltratr_common
   GIT_TAG d86d4861c71677421f9e2ce2eb9899d02f3164ed)
 FetchContent_MakeAvailable(infiltratr_common)
 set_property(DIRECTORY "${infiltratr_common_SOURCE_DIR}" PROPERTY EXCLUDE_FROM_ALL TRUE)
-if(NOT CMAKE_OBJCOPY)
-  find_program(CMAKE_OBJCOPY NAMES objcopy llvm-objcopy REQUIRED)
-endif()
-set(SFS_FIRMWARE_DIR "${CMAKE_CURRENT_BINARY_DIR}/firmware")
-set(SFS_FIRMWARE_ELF "${SFS_FIRMWARE_DIR}/SFS.so")
-add_custom_command(OUTPUT "${SFS_FIRMWARE_ELF}"
-  COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_CURRENT_SOURCE_DIR}/module/firmware"
-    -B "${SFS_FIRMWARE_DIR}" -DCMAKE_BUILD_TYPE=Release
-    "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
-    "-DCOMMON_INCLUDE_DIR=${infiltratr_common_SOURCE_DIR}/include"
-  COMMAND "${CMAKE_COMMAND}" --build "${SFS_FIRMWARE_DIR}" --parallel 2
-  DEPENDS module/firmware/CMakeLists.txt module/firmware/runtime.c
-    module/sfs_module.c module/sfs_reader.c module/sfs_reader.h
-    native/filesystems/sfs/core/sfs_core.c
-    native/filesystems/sfs/core/sfs_core.h
-  VERBATIM)
-add_custom_target(sfs-firmware-elf DEPENDS "${SFS_FIRMWARE_ELF}")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/version.h"
   "#define LD_VERSION \"${PROJECT_VERSION}\"\n")
 
@@ -49,12 +32,18 @@ target_compile_options(sfs-driver PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_link_options(sfs-driver PRIVATE
   -Wl,-z,defs
   "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/module/v2-only.map")
-target_link_libraries(sfs-driver PRIVATE InfiltratrCommon::Common)
-add_dependencies(sfs-driver sfs-firmware-elf)
-set_property(TARGET sfs-driver APPEND PROPERTY LINK_DEPENDS "${SFS_FIRMWARE_ELF}")
+# One standalone Common V2 ELF. Boot supplies a read-only host at run time.
+target_sources(sfs-driver PRIVATE module/standalone.c)
+set_source_files_properties(module/standalone.c PROPERTIES COMPILE_OPTIONS "-fno-lto")
+set_target_properties(sfs-driver PROPERTIES NO_SONAME TRUE)
+target_include_directories(sfs-driver PRIVATE "${infiltratr_common_SOURCE_DIR}/include")
+target_compile_options(sfs-driver PRIVATE -ffunction-sections -fdata-sections -fvisibility=hidden
+  -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -mno-red-zone -mgeneral-regs-only -fcf-protection=none -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0)
+target_link_options(sfs-driver PRIVATE
+  -ffreestanding -fno-builtin -fno-stack-protector -fno-tree-loop-distribute-patterns -mno-red-zone -mgeneral-regs-only -fcf-protection=none -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
+  -nostdlib -Wl,-Bsymbolic,-z,defs,-z,noexecstack,-z,relro,-z,now,-z,nopack-relative-relocs,-z,max-page-size=4096 -Wl,--gc-sections)
 add_custom_command(TARGET sfs-driver POST_BUILD
-  COMMAND "${CMAKE_OBJCOPY}" --add-section ".infiltrator_boot=${SFS_FIRMWARE_ELF}"
-    --set-section-flags .infiltrator_boot=readonly "$<TARGET_FILE:sfs-driver>"
+  COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/check-single-driver.sh" "$<TARGET_FILE:sfs-driver>"
   VERBATIM)
 
 if(BUILD_TESTING)
@@ -99,10 +88,10 @@ if(BUILD_TESTING)
     sfs-driver InfiltratrCommon::Common ${CMAKE_DL_LIBS})
   add_test(NAME sfs-v2-multi-volume-probe-and-mount COMMAND sfs-module-test)
   add_test(NAME sfs-freestanding-real-namespace
-    COMMAND sfs-module-test "${SFS_FIRMWARE_ELF}")
+    COMMAND sfs-module-test "$<TARGET_FILE:sfs-driver>")
   add_test(NAME sfs-freestanding-v2-elf
     COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_firmware_v2.sh"
-      "$<TARGET_FILE:sfs-driver>" "${SFS_FIRMWARE_ELF}")
+      "$<TARGET_FILE:sfs-driver>" "$<TARGET_FILE:sfs-driver>")
 
   add_executable(sfs-canonical-core-link-test
     tests/test_canonical_core.c
