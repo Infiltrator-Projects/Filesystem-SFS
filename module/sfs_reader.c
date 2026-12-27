@@ -376,7 +376,7 @@ static int extent_lookup(const IfsSfsReader *v,uint32_t wanted,Extent *out)
                 *out=(Extent){key,be32(p+4u),be32(p+8u),be16(p+12u)};
                 status=ifs_sfs_validate_extent(out->key,out->next,
                             out->blocks,v->total_blocks)==0 &&
-                       out->prev<v->total_blocks ?
+                       (out->prev<v->total_blocks || (out->prev&UINT32_C(0x80000000))) ?
                        IFS_FS_OK:IFS_FS_CORRUPT;
                 goto done;
             }
@@ -428,6 +428,14 @@ done:
 }
 /* Verify the complete native extent chain BEFORE copying user data.
  * A valid image must terminate at the right size and preserve prev links. */
+/* First extent records can identify the owning object with bit 31 set.
+ * A zero backlink occurs on older images. Subsequent records must point
+ * to the exact preceding physical key and cannot name an object. */
+static int correct_owner(uint32_t value,uint32_t previous,uint32_t object)
+{
+    if(previous)return value==previous;
+    return !value || (object<UINT32_C(0x80000000)&&value==(object|UINT32_C(0x80000000)));
+}
 static int check_file_extents(const IfsSfsReader *v,
                               const Object *file,uint64_t *blocks)
 {
@@ -442,7 +450,7 @@ static int check_file_extents(const IfsSfsReader *v,
         Extent e;
         int rc=extent_lookup(v,pointer,&e);
         if (rc!=IFS_FS_OK)return rc;
-        if (e.prev!=previous ||
+        if (!correct_owner(e.prev,previous,file->node) ||
             (uint64_t)e.blocks>v->total_blocks-*blocks)
             return IFS_FS_CORRUPT;
         *blocks+=e.blocks;
@@ -480,7 +488,7 @@ int ifs_sfs_ro_read(const IfsSfsReader *v,const char *path,
         Extent e;
         rc=extent_lookup(v,key,&e);
         if (rc!=IFS_FS_OK)return rc;
-        if (e.prev!=previous)return IFS_FS_CORRUPT;
+        if (!correct_owner(e.prev,previous,file.node))return IFS_FS_CORRUPT;
         const uint64_t extent_bytes=(uint64_t)e.blocks*v->block_bytes;
         if (offset<logical+extent_bytes) {
             const uint64_t within=offset>logical ? offset-logical : 0u;
@@ -521,7 +529,7 @@ int ifs_sfs_ro_map(const IfsSfsReader *v,const char *path,uint64_t first,
         Extent e;
         rc=extent_lookup(v,key,&e);
         if(rc!=IFS_FS_OK)return rc;
-        if(e.prev!=previous || logical>=file.length)return IFS_FS_CORRUPT;
+        if(!correct_owner(e.prev,previous,file.node) || logical>=file.length)return IFS_FS_CORRUPT;
         uint64_t length=(uint64_t)e.blocks*v->block_bytes;
         if(length>file.length-logical)length=file.length-logical;
         if(index>=first) {

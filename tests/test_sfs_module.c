@@ -413,6 +413,21 @@ int main(int argc,char **argv) {
         CHECK(core->read(volume,"/KERNEL.BIN",0u,readback,1u)==IFS_FS_IO_ERROR);
         fail_reads=0;
         CHECK(memcmp(snapshot_disk,media,sizeof(media))==0);
+        /* Distinguish a valid native first-extent owner from the wrong
+         * file, and from an owner marker in the middle of a chain. */
+        {
+            unsigned char *leaf=media+6u*SFS_BLOCK;
+            for(unsigned i=0;i<4;i++){
+                be32(leaf+24u,i==3?0u:i==1?UINT32_C(0x80000005):UINT32_C(0x80000003));
+                be32(leaf+52u,i==2?UINT32_C(0x80000003):9u);
+                be32(leaf+4u,ifs_sfs_calculate_block_checksum(leaf,SFS_BLOCK));
+                int want=i==1||i==2?IFS_FS_CORRUPT:IFS_FS_OK;
+                CHECK(core->read(volume,"/KERNEL.BIN",0u,readback,1u)==want);
+                IfsFsExtentV2 x[2];uint32_t got=0u;
+                CHECK(defrag->map(volume,"/KERNEL.BIN",0u,x,2u,&got)==want);
+                CHECK(got==(want==IFS_FS_OK?2u:0u));
+            }
+        }
         /* A later, separately checksummed child can reuse the earlier
          * case-folded name. A V2 path must refuse the ambiguous identity. */
         {
