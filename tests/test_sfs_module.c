@@ -173,8 +173,8 @@ int main(int argc,char **argv) {
                                            IFS_FS_GROUP_BIT(IFS_FS_GROUP_ALLOCATION)))));
     const IfsFsDefragOpsV2 *defrag=
         (const IfsFsDefragOpsV2 *)ifs_fs_group_v2(api,IFS_FS_GROUP_DEFRAG);
-    CHECK((defrag && defrag->header.capabilities==IFS_FS_DEFRAG_MAP &&
-          defrag->map && !defrag->plan && !defrag->execute));
+    CHECK((defrag && defrag->header.capabilities==IFS_FS_DEFRAG_ALL &&
+          defrag->map && defrag->plan && defrag->execute && defrag->recover));
     const IfsFsAllocationOpsV2 *allocation=
         (const IfsFsAllocationOpsV2 *)ifs_fs_group_v2(api,IFS_FS_GROUP_ALLOCATION);
     CHECK((allocation && allocation->map &&
@@ -185,11 +185,11 @@ int main(int argc,char **argv) {
         (const IfsFsVolumeOpsV2 *)ifs_fs_group_v2(api,IFS_FS_GROUP_VOLUME);
     CHECK(core && core->header.capabilities==
           (IFS_FS_CORE_PROBE|IFS_FS_CORE_MOUNT|IFS_FS_CORE_STAT|
-           IFS_FS_CORE_LIST|IFS_FS_CORE_READ));
+           IFS_FS_CORE_LIST|IFS_FS_CORE_READ|IFS_FS_CORE_CREATE|IFS_FS_CORE_WRITE));
     CHECK(core->probe && core->mount && core->unmount &&
           core->stat && core->directory_entry && core->read &&
-          !core->write);
-    CHECK(ops && ops->header.capabilities==(IFS_FS_VOLUME_QUERY|IFS_FS_VOLUME_LABEL_GET|(IFS_FS_VOLUME_FORMAT)) &&
+          core->write && core->create);
+    CHECK(ops && ops->header.capabilities==(IFS_FS_VOLUME_QUERY|IFS_FS_VOLUME_LABEL_GET|IFS_FS_VOLUME_FORMAT|IFS_FS_VOLUME_CHECK|IFS_FS_VOLUME_SYNC) &&
           ops->query && ops->format && !ops->repair);
     IfsFsHostRuntimeV2 host={0};
     host.abi_version=IFS_FS_HOST_ABI_V2;
