@@ -50,6 +50,7 @@ jobs:
           dpkg-deb -x dist/*.deb "$RUNNER_TEMP/portable"
           test "$(find "$RUNNER_TEMP/portable" -type f | wc -l)" = 2
           bash tests/check_v2_exports.sh "$RUNNER_TEMP/portable/System/Filesystems/SFS.so"
+          sha256sum "$RUNNER_TEMP/portable/System/Filesystems/SFS.so"
       - name: Qualify native source-first RUN
         run: |
           set -euo pipefail
