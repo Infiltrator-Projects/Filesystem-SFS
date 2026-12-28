@@ -138,4 +138,4 @@ jobs:
           fi
           gh release create "$tag" dist/*.deb dist/*.run --target "$GITHUB_SHA" \
             --title "SFS standalone Common V2 filesystem release $version" \
-            --notes "SFS offline root file updates, checked transaction replay and relocation for the 4096-byte profile. See README for profile restrictions and outstanding original-system qualification."
+            --notes "SFS linked root and nested directory containers, checked transaction replay and relocation for the 4096-byte profile. See README for profile restrictions and outstanding original-system qualification."
