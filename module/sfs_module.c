@@ -3,6 +3,7 @@
  * The probe is backed by the same canonical on-media checksum/layout policy
  * used by the source-owned kernel driver. No fallback ABI is exported.
  */
+#include <infiltratr/filesystem_partition_provider_v2.h>
 #include <infiltratr/filesystem_module_v2.h>
 #include <infiltratr/filesystem_ro_sessions_v2.h>
 #include "sfs_reader.h"
@@ -704,8 +705,9 @@ static const IfsFsGroupHeaderV2 *query(
     if(id==IFS_FS_GROUP_ALLOCATION)return &allocation_ops.header;
     return NULL;
 }
-static const IfsFsModuleApiV2 api={
-    IFS_FS_COMMON_ABI_V2,sizeof(IfsFsModuleApiV2),"sfs",
+static const IfsPartitionModuleV2 api = {
+    {
+    IFS_FS_COMMON_ABI_V2,sizeof(IfsPartitionModuleV2),"sfs",
     (IFS_FS_PROFILE_HOSTED | IFS_FS_PROFILE_FREESTANDING | IFS_FS_PROFILE_FIRMWARE),
     IFS_FS_GROUP_BIT(IFS_FS_GROUP_CORE)|
         IFS_FS_GROUP_BIT(IFS_FS_GROUP_VOLUME)
@@ -713,9 +715,11 @@ static const IfsFsModuleApiV2 api={
 
         |IFS_FS_GROUP_BIT(IFS_FS_GROUP_DEFRAG)|IFS_FS_GROUP_BIT(IFS_FS_GROUP_ALLOCATION)
         ,query
+},
+    IFS_PARTITION_PROVIDER_V2
 };
 __attribute__((visibility("default")))
 const IfsFsModuleApiV2 *infiltrator_filesystem_api_v2(void)
 {
-    return &api;
+    return &api.base;
 }
