@@ -3,7 +3,7 @@
  * The probe is backed by the same canonical on-media checksum/layout policy
  * used by the source-owned kernel driver. No fallback ABI is exported.
  */
-#include <infiltratr/filesystem_partition_provider_v2.h>
+#include "filesystem_partition_provider_v2.h"
 #include <infiltratr/filesystem_module_v2.h>
 #include <infiltratr/filesystem_ro_sessions_v2.h>
 #include "sfs_reader.h"
