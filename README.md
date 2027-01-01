@@ -1,5 +1,26 @@
 # Filesystem-SFS
 
+## Offline engineering handbook
+
+The [Amiga SFS handbook](docs/SFS.pdf) explores **Object nodes and extent records**. Its 41 pages include a worked image, annotated source, field tables, I/O traces, recovery exercises and a linked index.
+
+The lab pins the provider source at [a339b2f670ae](https://github.com/Infiltrator-Projects/Filesystem-SFS/tree/a339b2f670aeee68dadd224773e3c2f62b9b9b95). It exercises the stated geometry. The project’s qualification limits still apply.
+
+Save the original PDF and extract the attached `workshop.zip`. With the Linux development tools listed in the lab, run these commands from the checkout root using a fresh study directory.
+
+```sh
+mkdir study
+pdfdetach -save 1 -o study/workshop.zip docs/SFS.pdf
+cd study
+unzip -q workshop.zip
+sh run.sh
+python3 construct.py empty
+python3 construct.py example
+cmp example.img specimen.img
+```
+
+The Python constructors use the recorded sector placements for this example. The separate compiled exercise calculates the layout through the formatter. Both work on new regular files without network access. See `START.txt` and `ORIGIN` in the attachment for prerequisites and source revisions.
+
 ## Mandatory original operating-system compatibility
 
 **Modern implementation; original filesystem behaviour; complete native compatibility.** This is a binding engineering requirement for this provider, not a claim that qualification is already complete.
@@ -44,7 +65,7 @@ The target installation is `/System/Filesystems/SFS.so` and `/System/Resources/D
 - [Provider implementation](module/sfs_module.c)
 - [Native design](native/filesystems/sfs/DESIGN.md)
 - [Migration and source history](MIGRATION_STATUS.md)
-- [Original-format reference source](docs/SFS.pdfstreams) and [PDF](docs/SFS.pdf)
+- [Earlier compact edition drawing source](docs/SFS.pdfstreams) and [PDF](docs/SFS.pdf)
 - [Project philosophy](docs/PHILOSOPHY.md)
 - [Common ABI](https://github.com/Infiltrator-Projects/Libraries)
 
