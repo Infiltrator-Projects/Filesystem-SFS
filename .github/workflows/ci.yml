@@ -24,9 +24,9 @@ jobs:
           trap 'rm -rf "$stage"' EXIT
           DESTDIR="$stage" cmake --install build
           test "$(find "$stage" -type f | wc -l)" = 2
-          cmp build/SFS.so "$stage/System/Filesystems/SFS.so"
-          bash tests/check_v2_exports.sh "$stage/System/Filesystems/SFS.so"
-          test -s "$stage/System/Resources/Documentation/Filesystem-SFS.pdf"
+          cmp build/SFS.so "$stage/System/Libraries/Filesystems/SFS.so"
+          bash tests/check_v2_exports.sh "$stage/System/Libraries/Filesystems/SFS.so"
+          test -s "$stage/System/Resources/Manuals/Filesystems/SFS.pdf"
           test "$(find "$stage" -name '*.ko' | wc -l)" = 0
       - uses: actions/upload-artifact@v4
         with:

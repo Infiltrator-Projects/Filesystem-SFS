@@ -106,6 +106,6 @@ if(BUILD_TESTING)
       "$<TARGET_FILE:sfs-driver>")
 endif()
 
-install(TARGETS sfs-driver LIBRARY DESTINATION /System/Filesystems)
+install(TARGETS sfs-driver LIBRARY DESTINATION /System/Libraries/Filesystems)
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/docs/SFS.pdf"
-  DESTINATION /System/Resources/Documentation RENAME Filesystem-SFS.pdf)
+  DESTINATION /System/Resources/Manuals/Filesystems RENAME "SFS.pdf")
